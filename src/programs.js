@@ -1,0 +1,128 @@
+/* Programs by service id. A string starts a sub-group. A program is [name, what you get, requirements, link, status].
+   status: 'n' = the page limits it to citizens, permanent residents or refugees. 'y' = the page names people on a permit who can join.
+   Empty requirements = the page states none. */
+const IS = s => 'https://isans.ca/program/' + s + '/', TW = 'https://www.teamworkcooperative.ca/', JJ = 'https://jobjunction.ca/', EN = 'https://novascotia.ca/employmentnovascotia/programs/', YH = 'https://ymcahfx.ca/', YW = 'https://www.ymcansworks.ca/';
+const EI = 'a current EI claim, an EI claim that ended in the last 60 months, or insurable earnings of $2,000 or more a year in at least 5 of the last 10 years';
+const RULES = {
+  isans: ['Who can use ISANS', ['Economic-class permanent residents: up to 6 years after becoming a permanent resident, or until citizenship. People who became permanent residents on or before April 1, 2020 no longer qualify for the federally funded services.', 'Family-class immigrants, Convention refugees, sponsored refugees and protected persons: not affected by the six-year limit.', 'Before permanent residence: Nova Scotia Nominees and Atlantic Immigration Program applicants, with their families, have priority for provincially funded services. People with CUAET visas and refugee claimants have limited access.', 'Not eligible for provincially funded services: permanent residence applicants on work permits, and international graduates and their dependents.'], 'New clients start with the sign-up form on the ISANS website.', 'https://isans.ca/settlement-program-eligibility-changes/'],
+  nsworks: ['How to join', ['Register on novascotiaworks.ca and choose a centre near you. Centres are free.'], '', 'https://novascotiaworks.ca/']
+};
+const PROGRAMS = {
+  isans: ['Finding a job',
+    ['Employment counselling', 'One-to-one help with goals, an action plan, resumes, cover letters and licensing questions.', 'Registered ISANS client.', IS('employment-counselling-and-case-management')],
+    ['Job Search Resource Centre', 'Drop-in help with resumes, online applications and short workshops. A good first step.', '', IS('pre-employment-job-readiness-training')],
+    ['Job Readiness Training', 'Job search courses, online or blended, with versions for engineers, early childhood educators, accounting and finance, and continuing care.', '', IS('job-readiness-training')],
+    ['Practice Interview Program', 'Recorded mock interviews with staff and volunteers from your industry, then personal feedback.', 'Internationally trained professionals who are preparing for interviews.', IS('practice-interview-program')],
+    ['Professional Mentorship Program', 'A mentor who works in your occupation in Nova Scotia.', 'Skilled immigrants looking for work in their field.', IS('professional-mentorship-program')],
+    ['Professional Practice Program', 'A paid or volunteer placement of up to six weeks with a local employer.', 'Skilled immigrants. A host employer must agree to the placement.', IS('professional-practice-program')],
+    ['SkillsMatch', 'An online profile and resume that Nova Scotia employers can search.', 'Internationally educated job seekers.', IS('skillsmatch-online-recruitment-tool')],
+    ['Computer Skills Training', 'Morning, afternoon and evening classes: keyboarding, Word, Outlook, Excel, Google tools and LinkedIn.', 'Open to all skill levels.', IS('computer-training')],
+    'Entry-level work and trades',
+    ['Bridge to Work', 'Preparation for entry-level jobs, workplace English and safety certificates such as First Aid and WHMIS.', 'Newcomers preparing for entry-level work.', IS('bridge-to-work')],
+    ['Bridge to Construction', 'Seven weeks of full-time construction training with NSCC, safety certificates, a toolbox and job placement help.', 'You need to attend full-time. The page lists no other rules.', IS('bridge-to-construction')],
+    ['Trades Practical Assessment', 'A paid 12-week assessment on the job, safety training and support towards apprenticeship and Red Seal.', 'Internationally trained tradespeople.', IS('trades-practical-assessment')],
+    ['EVolveSkills: electric vehicle training', 'Free online and in-person EV repair training at NSCC.', 'Canadian citizen or permanent resident, and a Level 4 apprentice or Red Seal automotive technician.', IS('evolveskills'), 'n'],
+    ['EVolveSkills: automotive career exploration', 'An introduction to automotive careers and real shop work.', 'CLB 5 or higher. No experience needed.', IS('evolveskills')],
+    'Professions and licensing',
+    ['Atlantic Immigrant Career Loan Fund', 'A small loan for training, licences or exams, which you pay back with interest.', 'An immigrant who is a citizen or permanent resident, living in Atlantic Canada, registered with ISANS, with training from outside Canada and recognized credentials. No undischarged bankruptcy or active collections. You also need enough English or French and a return-to-work plan.', IS('atlantic-immigrant-career-loan-fund-aiclf'), 'n'],
+    ['Engineers and architects', 'Licensing guidance and a 12-week unpaid placement with an honorarium.', 'Internationally educated engineers and architects.', IS('internationally-educated-engineers-bridging-program-iee')],
+    ['Financial Services Bridging', 'Sage 50, QuickBooks, payroll and tax training, and an introduction to the CPA route.', 'Internationally trained in accounting, finance, HR, business or commerce.', IS('financial-services-bridging-program')],
+    ['Early childhood educators', 'A 12-week communication course, a 4-week job search workshop and a paid placement in a licensed centre.', 'Internationally educated early childhood educators.', IS('internationally-educated-early-childhood-educators-bridging-program')],
+    ['Nurses', 'A 22-week nursing practice course, exam study groups and health assessment workshops.', 'Internationally trained nurses.', IS('internationally-educated-nurses-orientation-program-ien')],
+    ['Doctors', 'Study groups for the MCCQE1 and clinical practice for the NAC-OSCE.', 'International medical graduates.', IS('international-medical-graduates-bridging-program-imgs')],
+    ['Pharmacists', 'Study groups for the licensing exams, OSCE practice and internship guidance.', 'International pharmacy graduates.', IS('international-pharmacy-graduates-bridging-program-ipg')],
+    ['Dental professionals', 'Study groups, a healthcare library and advice on other careers in dentistry.', 'Internationally educated dental professionals.', IS('internationally-educated-dental-professional-bridging-program-iedp')],
+    ['Other health professions', 'A personal licensing plan and referrals, for example for lab technologists and physiotherapists.', 'Internationally trained healthcare professionals.', IS('internationally-educated-healthcare-professionals-iehp-support-program')],
+    'Youth, women and income assistance',
+    ['Immigrant Youth Career Exploration', 'Career planning, certificates, work experience and help with post-secondary plans.', 'Refugee youth in high school.', IS('immigrant-youth-career-exploration')],
+    ['Immigrant Youth Employability Project', 'Twenty weeks of Canadian work experience with mentoring and workplace English.', 'Newcomer youth. Ask about the age limits.', IS('immigrant-youth-employability-project')],
+    ['Visible Minority Newcomer Women at Work', 'Job search skills, a skills portfolio, certificates and one-to-one job development.', 'Visible minority newcomer women.', IS('visible-minority-newcomer-women-at-work')],
+    ['Income assistance case management', 'Employment counselling, a two-week workshop, safety training and jobs with a wage subsidy.', 'Newcomers who receive Income Assistance.', IS('esia-case-management-project')],
+    'English classes',
+    ['LINC classes', 'English for daily life, work and citizenship, from CLB 1 to 8.', 'Permanent residents and refugees. You take a language placement test first.', IS('language-instructions-for-newcomers-to-canada-linc-classes'), 'n'],
+    ['Employment Language Programs', 'English for engineers, accountants and health professionals, plus workplace writing, speaking and pronunciation.', '', IS('employment-language-programs')],
+    ['Targeted Language Programs', 'Classes for seniors, Deaf learners, youth, and mothers with babies.', 'You belong to the group the class is for.', IS('targeted-language-programs')],
+    ['Volunteer tutors and Conversation Circles', 'Weekly one-to-one tutoring, or small groups to practise speaking while you wait for a class.', '', IS('eal-volunteer-tutor-and-conversation-circle-programs')],
+    'Settling in and business',
+    ['Settlement Support', 'A counsellor helps with benefits, schools, money and health. Call 902-406-0472.', 'By appointment. A counsellor assesses your needs first.', IS('settlement-support-program')],
+    ['Orientation', 'A five-part introduction to life in Nova Scotia, plus sessions on taxes, housing, winter and driving.', 'Eligible ISANS clients.', IS('orientation')],
+    ['Short-term child care', 'Child care while you attend ISANS appointments, workshops or classes.', 'Parents and guardians using ISANS services. Staff must book it for you.', IS('care-for-newcomer-children-short-term-care-program')],
+    ['Community Connections', 'Help to register for sports, arts and recreation, and to apply for money for the fees.', 'Government-assisted and privately sponsored refugees.', IS('community-connections'), 'n'],
+    ['Atlantic Immigration Program support', 'A needs assessment and the settlement plan your employer needs for endorsement.', 'A job offer from a designated employer in Atlantic Canada, with the required forms.', IS('atlantic-immigration-project-aip'), 'y'],
+    ['Nova Scotia Start', 'Settlement, language and employment help before you arrive.', 'A letter of confirmation from the Province of Nova Scotia.', IS('nova-scotia-start')],
+    ['Business counselling and workshops', 'One-to-one advice and weekly workshops for starting or growing a business.', 'Newcomer entrepreneurs at any stage.', IS('business-counselling')],
+    ['Immigrant Women Entrepreneurship Network', 'Ten weeks of business training, counselling and chances to sell at local markets.', 'Immigrant and refugee women who have, or want to start, a business.', IS('immigrant-women-entrepreneurship-network')]],
+  ymca: [
+    ['Bridge to Work: early childhood education', 'Two weeks of free training with First Aid and CPR-C, then a 16-week placement if you pass the interview.', 'Permanent resident, Convention refugee, or a work permit with MOME2023 remarks. CLB 6 or higher, post-secondary education, and teaching or child care experience.', YH + 'ymca-employment-and-education/', 'y'],
+    ['Newcomer Employment Hub', 'Four sessions a month: resume, cover letter, mock interview and a practical session.', 'Newcomers aged 16 and over.', YH + 'ymca-employment-and-education/'],
+    ['English in the Workplace', 'A 12-week course, 90 minutes a week.', 'Unemployed newcomers with elementary English.', YH + 'ymca-employment-and-education/'],
+    ['School Settlement', 'Staff in more than 40 schools help children and families with school and settling in.', 'Immigrant children, youth and families at partner schools.', YH + 'ymca-school-settlement/'],
+    ['HIPPY', 'Home visits that help mothers prepare young children for school.', 'Mothers of preschool children.', YH + 'hippy/'],
+    ['Atlantic Immigration Program support', 'A needs assessment and settlement plan for your endorsement application.', 'Atlantic Immigration Program candidates. Book at aip.support@halifax.ymca.ca.', YH + 'aip/', 'y'],
+    ['Nova Scotia Supports Ukraine', 'Settlement information and support.', 'Ukrainian nationals arriving in Nova Scotia.', YH + 'nssupportsukriane/']],
+  yrise: [['Y-RISE', 'Workshops, one-to-one support and work placements.', 'Racialized newcomer women with CLB 4 or below who want to work in Canada and face barriers.', YH + 'y-rise/']],
+  yreach: [
+    ['YREACH Settlement', 'A settlement plan, orientation, referrals, preparation for work and group activities.', 'Newcomers living outside Halifax Regional Municipality.', YH + 'yreach/'],
+    ['YREACH Language', 'Flexible English classes, usually a couple of times a week.', 'Adult immigrants and refugees with a range of immigration statuses, outside Halifax. You take a language assessment first.', YH + 'language-services/'],
+    ['LINC classes', 'Evening classes online for CLB 1 to 4, and daytime classes in New Glasgow, Antigonish and Pictou.', 'Permanent residents. Ask if you have CUAET status, because the page is unclear. You must attend at least 80% of classes.', YH + 'language-services/', 'n']],
+  nsworks: [
+    ['Nova Scotia Works centres', 'A career practitioner, resume and interview help, workshops, computers and a job board.', 'Job seekers in Nova Scotia. Ask your centre about work permits.', EN + 'NSWorks.asp']],
+  ens: [
+    ['Skills Development', 'Money for full-time training: tuition, books, child care, transport or a living allowance, based on family income.', `Unemployed citizens or permanent residents living in Nova Scotia who need new skills. You also need ${EI}.`, EN + 'skills-development.asp', 'n'],
+    ['Fast Forward', 'Keep your EI regular benefits while you study full-time. It does not pay for the training.', 'Unemployed citizens or permanent residents living in Nova Scotia with an active EI regular claim, 24 months in the labour market and a place in an approved program.', EN + 'fastforward.asp', 'n'],
+    ['Self Employment', 'Coaching, workshops and sometimes money while you start a business.', `Unemployed citizens or permanent residents living in Nova Scotia with a business idea and 24 months in the labour market. You also need ${EI}.`, EN + 'self-employment.asp', 'n'],
+    ['Job Creation Partnerships', 'Work experience on a community project.', `24 months in the labour market, and ${EI}.`, EN + 'job-creation-partnerships.asp'],
+    ['START', 'A wage incentive for an employer who hires you.', 'You must be an unemployed Nova Scotian, and the employer must be approved before hiring you.', EN + 'start.asp'],
+    ['Works for You', 'Career exploration and help with barriers, through local projects.', 'Ask your Nova Scotia Works centre. The program had no free funding when we checked.', EN + 'worksforyou.asp']],
+  ymcaworks: [
+    ['Career practitioner and resource centre', 'An assessment, resume and interview help, online workshops, and free computers, printing and scanning.', 'Meet a case manager first.', YW + 'job-search'],
+    ['LEAP', 'Nine paid weeks of preparation, then a work placement.', 'Motivated adults who are unemployed, or work under 20 hours a week.', YW + 'leap'],
+    ['EDGE', 'Mentoring, job skills, certificates and supported work experience.', 'Ages 18 to 26, ready to work and facing barriers.', YW + 'edge'],
+    ['Head Start', 'Seven summer weeks of career planning and volunteering, with a training allowance.', 'Junior high and high school students. Applications open in June.', YW + 'headstart']],
+  team: [
+    ['Career support and workshops', 'A career practitioner, plus workshops on resumes, interviews, confidence for women and talking about a disability.', 'Nova Scotians looking for work, of all abilities. Register on novascotiaworks.ca and choose TEAM Work.', TW + 'jobseekers'],
+    ['Building Bandwidth', 'Digital skills training, coaching, mentors and interview help.', 'Ages 15 to 30 with a disability or mental health challenge.', TW + 'building-bandwidth'],
+    ['MentorAbility', 'A mentoring visit of one hour to one day with someone in a career you like.', 'Job seekers who experience a disability.', TW + 'mentorability'],
+    ['Autism@Work', 'One-to-one support to find and keep a job.', 'Atlantic Canadians on the autism spectrum who finished high school.', 'https://www.autismatwork.ca/'],
+    ['GO-3D Self-Employment', 'Business coaching and training.', 'Nova Scotia residents with a permanent disability or chronic condition and a business idea. New applications were closed when we checked.', TW + 'go3d'],
+    ['Workplace Support Program', 'Attendant support, and money for technical aids you need at work.', 'People with a disability who have a job or are about to start one.', TW + 'workplacesupportprogram']],
+  jj: [
+    ['Workshops', 'Resume, cover letter, interview, career planning and Hidden Job Market workshops.', 'Bring a sample job posting to the resume and interview workshops.', JJ + 'workshop-information/'],
+    ['LYNK', 'Ten free online sessions for finding a first job in your field.', 'University or college graduates from the last 5 years. International graduates may also qualify.', JJ + 'lynk-program/', 'y'],
+    ['OWL', 'A five-week job search workshop with computer skills.', 'Job seekers aged 45 and over.', JJ + 'owl-workshop/'],
+    ['Computer Bootcamp', 'Three-hour sessions on computer basics, email and Word. Equipment is provided.', '', JJ + 'computer-bootcamp/'],
+    ['Help with Skills Development funding', 'A case manager reviews your plan and helps you apply. The Province decides.', 'Unemployed, working under 20 hours a week or about to lose your job. You also need an EI connection, three years in the labour market and a three-month job search.', JJ + 'skills-development/']],
+  op: [['Nova Scotia Works services', 'Help with resumes, interviews and job search.', 'Call first. The website was not working when we checked.', 'https://ns.211.ca/services/6030226/agency/opportunity-place-career-resource-centre/']],
+  reach: [
+    ['Employment Boot Camp', 'Guidance and personal support for returning to work.', 'People re-entering the workforce.', 'https://reachability.org/client-services/'],
+    ['Ready, Set, Success!', 'Group and one-to-one support to rediscover skills and explore new jobs.', 'People facing barriers to employment.', 'https://reachability.org/client-services/'],
+    ['Pre-Employment Support', 'A meeting with a navigator to check your skills, tools and information.', '', 'https://reachability.org/client-services/'],
+    ['Job Developer', 'Matching with employers who are hiring.', 'You must finish one of the employment programs first.', 'https://reachability.org/client-services/'],
+    ['One Step Closer, B.O.S.S. and Steps to Wellness', 'Sessions on communication, confidence, anger and stress.', '', 'https://reachability.org/client-services/']],
+  connector: [
+    ['For immigrants', 'A 30-minute meeting with a professional in your field and at least three referrals.', 'Living in Halifax, a valid work permit or landed immigrant, arrived in the last 5 years, at least one year of post-secondary study, enough English or French for work, and unemployed or underemployed.', 'https://halifaxpartnership.com/build-your-career/halifax-connector-program/', 'y'],
+    ['For international graduates', 'The same meeting and referrals.', 'A recent graduate, or within 6 months of finishing, with a valid work permit.', 'https://halifaxpartnership.com/build-your-career/halifax-connector-program/', 'y']],
+  library: [
+    ['English Language Learning', 'A free volunteer tutor, once a week for about two hours, at eight branches or online.', 'Permanent residents, citizens born outside Canada, protected persons, refugee claimants, provincial nominees, Atlantic program applicants and CUAET holders. Also people with a work permit who have applied for permanent residence and have an acknowledgment.', 'https://www.halifaxpubliclibraries.ca/newcomers/learn-english/english-language-learning/', 'y'],
+    ['English Conversation Groups', 'Free, friendly groups to practise speaking.', 'Nova Scotia residents aged 18 and over. Fall and winter only, and some groups are full.', 'https://www.halifaxpubliclibraries.ca/newcomers/learn-english/english-conversation-groups/'],
+    ['Job Search Support', 'One-to-one meetings with local employment centres.', '', 'https://www.halifaxpubliclibraries.ca/business-careers/']],
+  jobfair: [['Job fairs', 'Meet employers in person.', '', 'https://hrmjobfair.ca/']],
+  steanne: [['Training and work experience for Francophone immigrants', 'Workplace English, computer basics, job search workshops, certificates, and help towards child care and transport.', 'French-speaking, living in the Halifax area, and a permanent resident, protected person or citizen born outside Canada. You must be unemployed without EI, or in low-skilled work. An assessment meeting is required.', 'https://www.usainteanne.ca/etudes/formation-continue/immigrants-francophones', 'n']],
+  phoenix: [
+    ['Learning and Employment Centre', 'Help finding work, workshops, paid placements, certificates and school support.', 'Ages 16 to 24.', 'https://www.phoenixyouth.ca/ourprograms'],
+    ['Phoenix Centre for Youth', 'A walk-in centre with food, clothing, health services, housing help and counselling. Call 902-420-0676.', 'Ages 16 to 24, and young parents with their children.', 'https://www.phoenixyouth.ca/ourprograms'],
+    ['Youth and Family Therapy', 'Free individual and family therapy. Call 902-444-3400.', 'Ages 11 to 24, unable to afford private therapy and not in therapy elsewhere.', 'https://www.phoenixyouth.ca/ourprograms']],
+  yworx: [['Youth Worx', 'Up to 24 weeks of paid job and life skills training.', 'Ages 16 to 24, not working or in school full-time. Applications were closed when we checked. The next group is planned for spring 2027.', 'https://www.halifax.ca/parks-recreation/halifax-youth/youth-worx-job-experience-program']],
+  yreachsuccess: [['Reach for Success', 'Help with resumes, applications, college or university choices and scholarships.', 'Young people. Ask about age limits.', YH + 'ymca-employment-and-education/']],
+  ywca: [
+    ['ACCESS', '22 weeks at $16.50 an hour: classes, a community project and a 10-week placement.', 'Women and gender-diverse Nova Scotia residents aged 25 and over whose mental health or neurodivergence is a barrier to work. Citizens, permanent residents or people with refugee status. Work and study permits are not accepted.', 'https://www.ywcahalifax.com/programs/employment-skills/', 'n'],
+    ['Ready 4 Launch', '14 paid weeks of workshops and work experience, 30 hours a week.', 'Women, gender-diverse and Two-Spirit people aged 15 to 30 who are citizens, permanent residents or have refugee status, and can legally work in Nova Scotia.', 'https://www.ywcahalifax.com/programs/employment-skills/', 'n']],
+  wu: [['Women Unlimited', '16 free weeks exploring trades and technology careers, with workplace visits.', 'Women aged 18 and over with high school or equivalent, unemployed or underemployed, and entitled to work in Canada. International applicants are not accepted. Applications for January 2027 are closed, so ask about the next start.', 'https://www.nscc.ca/about/schools/access/women-unlimited.asp']],
+  lakecity: [['Supported Employees Program', 'Free help with resumes, interviews, career decisions and keeping a job.', 'Aged 19 and over, living with mental illness. You need a referral form.', 'https://lakecityworks.ca/programming/']],
+  den: [['Mentorship and employer connections', 'Introductions to mentors and employers.', 'Black, Indigenous and other underrepresented job seekers.', 'https://diversityemployment.ca/contact/']],
+  people: [
+    ['Career practitioner', 'Career planning, resumes, interview practice and help applying for funding.', 'You are not in school, or finish within 3 months.', 'https://peopleworx.ca/nova-scotia-works-centre/'],
+    ['Workshops and self-serve computers', 'Free workshops, job fairs and computers for your job search.', 'Workshops are for registered job seekers.', 'https://peopleworx.ca/nova-scotia-works-centre/'],
+    ['School Liaison', 'Career help for students and their families.', 'High school students at Northeast Kings, Middleton and West Kings schools.', 'https://peopleworx.ca/nova-scotia-works-centre/']],
+  cdene: [['Employment assistance', 'Free help in French and English: job search, a personal plan, interview practice, workshops and support for newcomers.', 'Anyone looking for employment support in Nova Scotia.', 'https://cdene.ns.ca/en/services/employment-assistance']]
+};

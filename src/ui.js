@@ -35,27 +35,35 @@ const slug = s => (s || 'file').normalize('NFKD').replace(/[^\w]+/g, '-').replac
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } say('Copied'); }
 
 /* ---------- start: local-only notice, users, setup ---------- */
-const LOCAL = `<ul class="local"><li><h3>It runs on this device</h3><p class="small muted">There is no account and no server. In manual mode, nothing you type is sent anywhere.</p></li>
-<li><h3>It saves in this browser</h3><p class="small muted">Clearing browser data deletes your work. Keep this file in one place, use the same browser, and download a backup often.</p></li>
-<li><h3>Everyone here can see it</h3><p class="small muted">Users are separate, but there are no passwords. Anyone who uses this browser can open any user. Avoid saving on a shared or public computer.</p></li></ul>`;
+const LOCAL = `<dl class="local"><dt>It runs on this device</dt><dd>There is no account and no server. In manual mode, nothing you type is sent anywhere.</dd>
+<dt>It saves in this browser</dt><dd>Clearing browser data deletes your work. Keep this file in one place, use the same browser, and download a backup often.</dd>
+<dt>Everyone here can see it</dt><dd>Users are separate, but there are no passwords. Anyone who uses this browser can open any user. Avoid saving on a shared or public computer.</dd></dl>`;
+/* Public-domain paintings of Nova Scotia. The images are CSS backgrounds, so a redraw never reloads them. */
+const ART = {
+  ship: ['A sailing ship on rough water beside a wooden pier hut, under an evening sky', 'Holger Drachmann, Ships off the Coast at Halifax, 1899'],
+  coast: ['Fishing sheds, red boats and a white house beside a blue inlet', 'J.E.H. MacDonald, Nova Scotia Coastal Scene, about 1922'],
+  hill: ['A path climbing a green hill above the sea', 'J.E.H. MacDonald, One Nee Hill, Petite Rivière']
+};
+const pic = (a, cls) => `<div class="${cls} a-${a}" role="img" aria-label="${ART[a][0]}"></div>`;
+const plate = a => `<figure class="plate">${pic(a, 'pic')}<figcaption>${ART[a][1]}</figcaption></figure>`;
 const BRAND = '<p class="brand">Newcomer Job-Readiness Toolkit</p>';
 const noStore = () => storageOK ? '' : `<p class="note warn"><strong>This browser is blocking storage.</strong> You can look around, but your work will be lost when you close the page. Leave private browsing, or open the file in another browser.</p>`;
 function startView(r) {
-  if (r === 'new') return `<div class="start stack">${BRAND}${head('Add a user', 'Each user gets their own roadmap, settings and saved work.')}${noStore()}
+  if (r === 'new') return `<div class="split">${pic('ship', 'pane')}<div class="start stack">${BRAND}${head('Add a user', 'Each user gets their own roadmap, settings and saved work.')}${noStore()}
     <form data-form="create" class="stack"><label class="f"><span>First name or nickname</span><input type="text" name="name" required maxlength="40" autocomplete="off"></label>
     <fieldset><legend class="lab">Who is this for?</legend><div class="opts"><label><input type="radio" name="kind" value="adult" checked>Adult</label><label><input type="radio" name="kind" value="youth">Young person (first job)</label></div></fieldset>
     <fieldset><legend class="lab">Choose how the app helps</legend><p class="hint">You can change this later in Settings.</p><div class="modes">
       <label><b><input type="radio" name="mode" value="manual" required>Manual mode</b><p class="small">Roadmap, worksheets, resume matcher, interview practice and vocabulary. Works without the internet.</p></label>
       <label><b><input type="radio" name="mode" value="ai">AI-guided mode</b><p class="small">Everything in manual mode, plus a coach, feedback and drafts. You connect your own AI account or an AI on your computer. The provider may charge you. Until it is connected, the app works in manual mode.</p></label></div></fieldset>
-    <div class="row"><button class="btn main">Continue</button>${index.users.length ? link('users', 'Cancel') : ''}</div></form></div>`;
-  if (!index.users.length) return `<div class="start stack">${BRAND}<h1 class="hero">A job-search roadmap for newcomers in Nova Scotia</h1>
-    <p>Make a plan for your job search, then work through it: resume, applications, networking, interview practice and workplace English. You can add your partner and children as separate users.</p>
-    <h2>Before you start: your work stays on this device</h2>${LOCAL}${noStore()}
-    <div class="row">${act('seen', 'I understand, start', 'main')}${act('import', 'Restore a backup')}</div><p class="small muted">This is an independent guide, not a government or settlement service.</p></div>`;
-  return `<div class="start stack">${BRAND}<h1>Who is using the app?</h1>${noStore()}
+    <div class="row"><button class="btn main">Continue</button>${index.users.length ? link('users', 'Cancel') : ''}</div></form></div></div>`;
+  if (!index.users.length) return `<div class="cover">${pic('ship', 'banner tall')}<div class="opening"><div class="stack lead">${BRAND}<h1 class="hero">A job-search roadmap for newcomers in Nova Scotia</h1>
+    <p>Make a plan for your job search, then work through it: resume, applications, networking, interview practice and workplace English.</p><p>Local help lists what each organization offers newcomers and what it asks for. You can add your partner and children as separate users.</p></div>
+    <div class="stack"><h2>Before you start: your work stays on this device</h2>${LOCAL}${noStore()}
+    <div class="row">${act('seen', 'I understand, start', 'main')}${act('import', 'Restore a backup')}</div><p class="small muted">This is an independent guide, not a government or settlement service.</p></div></div></div>`;
+  return `<div class="cover">${pic('ship', 'banner')}<div class="opening"><div class="stack lead">${BRAND}<h1>Who is using the app?</h1>${noStore()}
     <ul class="people">${index.users.map(u => `<li><button type="button" class="person" data-act="open" data-id="${esc(u.id)}">${avatar(u)}<span><b>${esc(u.name || 'No name')}</b><br><span class="small muted">${u.kind === 'youth' ? 'Young person' : 'Adult'}, ${u.mode === 'ai' ? 'AI-guided' : 'manual'}</span></span></button></li>`).join('')}</ul>
-    <div class="row">${link('new', 'Add a user', 'btn main')}${act('import', 'Restore a backup')}</div>
-    <h2 style="margin-top:2.2rem">Your work stays on this device</h2>${LOCAL}</div>`;
+    <div class="row">${link('new', 'Add a user', 'btn main')}${act('import', 'Restore a backup')}</div></div>
+    <div class="stack"><h2>Your work stays on this device</h2>${LOCAL}</div></div></div>`;
 }
 const CLB = [['1-3', 'CLB 1 to 3: I know basic words and short phrases'], ['4-5', 'CLB 4 to 5: I can have simple everyday conversations'], ['6-7', 'CLB 6 to 7: I can discuss work and solve problems'], ['8+', 'CLB 8 or higher: I speak comfortably at work']];
 const SECTORS = ['service', 'office', 'care', 'tech', 'trades', 'education'].map(k => [k, CATS[k]]);
@@ -76,18 +84,22 @@ function setupView(n) {
       radios('plan.length', 'Length of your roadmap', [[12, '12 weeks'], [8, '8 weeks'], [4, '4 weeks']], { hint: 'The 4-week plan has the same content, so it works best with 10 or more hours a week.' }) +
       field('plan.start', 'Start date', { type: 'date' })
   ][n - 1]();
-  return `<div class="start stack">${BRAND}<p class="muted">Step ${n} of 3 for ${esc(U.name)}</p><h1>${['About you', y ? 'The job you want' : 'Your work', 'Your plan'][n - 1]}</h1>
-    <form data-form="setup" data-n="${n}" class="stack">${step}<div class="row"><button class="btn main">${n < 3 ? 'Continue' : U.plan.active ? 'Update my roadmap' : 'Create my roadmap'}</button>${n > 1 ? link('setup/' + (n - 1), 'Back') : U.plan.active ? link('settings', 'Cancel') : act('switch', 'Save and leave')}</div></form></div>`;
+  return `<div class="split">${pic('ship', 'pane')}<div class="start stack">${BRAND}<p class="muted">Step ${n} of 3 for ${esc(U.name)}</p><h1>${['About you', y ? 'The job you want' : 'Your work', 'Your plan'][n - 1]}</h1>
+    <form data-form="setup" data-n="${n}" class="stack">${step}<div class="row"><button class="btn main">${n < 3 ? 'Continue' : U.plan.active ? 'Update my roadmap' : 'Create my roadmap'}</button>${n > 1 ? link('setup/' + (n - 1), 'Back') : U.plan.active ? link('settings', 'Cancel') : act('switch', 'Save and leave')}</div></form></div></div>`;
 }
 
 /* ---------- shell ---------- */
 const NAV = [['Plan', [['home', 'Home'], ['roadmap', 'Roadmap'], ['worksheets', 'Worksheets'], ['progress', 'Progress']]], ['Prepare', [['resume', 'Resume'], ['interview', 'Interview'], ['words', 'Workplace words'], ['guides', 'Guides']]], ['Search', [['applications', 'Applications'], ['network', 'Networking'], ['local', 'Local help']]], ['App', [['coach', 'AI coach'], ['settings', 'Settings']]]];
+const PLATE = { roadmap: 'hill', worksheets: 'hill', progress: 'hill', applications: 'coast', network: 'coast', local: 'coast' };
 function shell(route, body) {
-  return `<a class="skip" href="#main" data-act="skip">Skip to content</a><div class="shell"><aside class="side" id="side"><div class="closer">${act('menu', 'Close menu', 'text')}</div><a class="brand" href="#/home">Newcomer Job-Readiness Toolkit</a><nav aria-label="Main">${NAV.map(([t, l]) => `<h2>${t}</h2>${l.filter(x => x[0] !== 'coach' || U.mode === 'ai').map(([r, n]) => `<a class="n" href="#/${r}" ${r === route ? 'aria-current="page"' : ''}>${n}</a>`).join('')}`).join('')}</nav></aside>
-  <div><header class="top"><div class="row">${act('menu', 'Menu', 'menu')}<span class="tag">${U.mode === 'ai' ? (aiReady() ? 'AI connected' : 'AI not connected') : 'Manual mode'}</span></div><div class="row"><span id="saved" class="small muted saved">${storageOK ? 'Saved here' : 'Not saving'}</span><button type="button" class="who" data-act="switch">${avatar(U, 's')}<span><b>${esc(U.name)}</b><br><span class="small muted">Switch user</span></span></button></div></header>
-  <main id="main" tabindex="-1" class="stack">${noStore()}${body}</main>${FOOT}</div></div>`;
+  const G = NAV.find(g => g[1].some(x => x[0] === route)), on = x => x[0] !== 'coach' || U.mode === 'ai', a = ([r, n], c = 'n') => `<a class="${c}" href="#/${r}" ${r === route ? 'aria-current="page"' : ''}>${n}</a>`, art = PLATE[route];
+  return `<a class="skip" href="#main" data-act="skip">Skip to content</a><div class="shell"><header class="mast"><div class="top"><a class="brand" href="#/home">Newcomer Job-Readiness Toolkit</a><div class="row util"><span class="mode">${U.mode === 'ai' ? (aiReady() ? 'AI connected' : 'AI not connected') : 'Manual mode'}</span><span id="saved" class="saved">${storageOK ? 'Saved here' : 'Not saving'}</span><button type="button" class="who" data-act="switch">${avatar(U, 's')}<span><b>${esc(U.name)}</b><br><span>Switch user</span></span></button>${act('menu', 'Menu', 'menu')}</div></div>
+  <div class="side" id="side"><div class="closer">${act('menu', 'Close menu', 'text')}</div><nav aria-label="Main">${NAV.map(([t, l]) => `<div class="ng"><h2>${t}</h2>${l.filter(on).map(x => a(x)).join('')}</div>`).join('')}</nav></div></header>
+  ${route === 'home' ? pic('ship', 'banner') : ''}<div class="page ${route === 'home' ? 'home' : art ? 'railed' : ''}"><main id="main" tabindex="-1" class="stack">${noStore()}${body}</main>${art ? `<aside class="rail" aria-label="${G[0]}">${plate(art)}<h2>${{ Plan: 'Also in your plan', Search: 'Also in your search' }[G[0]]}</h2><ul>${G[1].filter(x => on(x) && x[0] !== route).map(x => `<li>${a(x, '')}</li>`).join('')}</ul></aside>` : ''}</div>${FOOT}</div>`;
 }
-const FOOT = '<footer class="foot"><p>© 2026 Yilmaz Ozturk</p><p>For more information about this guide, visit <a href="https://www.yozturk.com" target="_blank" rel="noopener">www.yozturk.com</a></p></footer>';
+const cm = (f, t) => `<a href="https://commons.wikimedia.org/wiki/File:${f}" target="_blank" rel="noopener">${t}</a>`;
+const FOOT = `<footer class="foot"><div class="foot-in"><p class="sig">© 2026 Yilmaz Ozturk</p><p>For more information about this guide, visit <a href="https://www.yozturk.com" target="_blank" rel="noopener">www.yozturk.com</a></p>
+<p class="cred">Paintings, all in the public domain: ${cm('Holger_Drachmann_-_Skibe_ud_for_kysten_ved_Halifax_-_1899.png', ART.ship[1])}. ${cm('JEH_MacDonald_Nova_Scotia_Coastal_Scene.jpg', ART.coast[1])}. ${cm('JEH_MacDonald_One_Nee_Hill,_Petite_Rivi%C3%A8re,_Nova_Scotia.jpg', ART.hill[1])}.</p></div></footer>`;
 const VIEWS = {}, ACT = {}, FORM = {};
 let lastRoute = '';
 const route = () => { try { return decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); } catch { return ['']; } };
@@ -162,7 +174,10 @@ function taskRow(t) {
   const d = !!U.plan.done[t.id];
   return `<div class="task"><label class="check"><input type="checkbox" data-task="${esc(t.id)}" id="t-${esc(t.id)}" ${d ? 'checked' : ''}><span class="${d ? 'done' : ''}">${esc(t.t)}</span></label>${t.go ? `<a class="btn text" href="#/${t.go}" aria-label="Open: ${esc(t.t)}">Open</a>` : ''}${t.mine ? act('delTask', 'Remove', 'text', { id: t.mine }) : ''}</div>`;
 }
-const routeLine = p => `<ol class="route" aria-label="Roadmap weeks">${p.map(w => `<li class="${w.n < curWeek() ? 'past' : ''} ${w.n === curWeek() ? 'now' : ''} ${w.full ? 'full' : ''}"><a href="#/roadmap/${w.n}" ${w.n === curWeek() ? 'aria-current="step"' : ''} aria-label="Week ${w.n}: ${esc(w.theme)}${w.full ? ', done' : ''}${w.n === curWeek() ? ', this week' : ''}"><span>${w.n}</span></a></li>`).join('')}</ol>`;
+/* The roadmap drawn as a dashed course on a sea chart. */
+const routeLine = p => { const n = p.length, c = curWeek(), y = i => Math.round(34 + 22 * Math.sin(i * 1.25 + .6)), pts = p.map((w, i) => [(i + .5) / n * 1200, y(i)]);
+  const d = pts.map(([x, v], i) => { if (!i) return `M${x} ${v}`; const [a, b] = pts[i - 1], m = (a + x) / 2; return `C${m} ${b} ${m} ${v} ${x} ${v}`; }).join('');
+  return `<div class="course"><svg viewBox="0 0 1200 68" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg><ol class="route" aria-label="Roadmap weeks">${p.map((w, i) => `<li style="--y:${y(i)}px" class="${w.n === c ? 'now' : ''} ${w.full ? 'full' : ''}"><a href="#/roadmap/${w.n}" ${w.n === c ? 'aria-current="step"' : ''} aria-label="Week ${w.n}: ${esc(w.theme)}${w.full ? ', done' : ''}${w.n === c ? ', this week' : ''}"><span>${w.n}</span></a></li>`).join('')}</ol></div>`; };
 VIEWS.home = () => {
   const p = plan(), n = curWeek(), w = p[n - 1], future = dayDiff(today(), U.plan.start), over = dayDiff(U.plan.start, today()) >= U.plan.length * 7;
   const due = [...U.apps.filter(a => a.follow && a.follow <= today() && ['applied', 'interview'].includes(a.status)).map(a => [`Follow up with ${a.company || 'employer'}`, 'applications']), ...U.contacts.filter(c => c.next && c.next <= today() && c.status !== 'done').map(c => [`Contact ${c.name}`, 'network/contacts'])];
