@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'; import fs from 'node:fs'; import assert from 'node:assert';
 const F = 'file://' + process.cwd() + '/dist/Newcomer-Job-Readiness-Toolkit.html', S = '/tmp/shots/x-'; fs.mkdirSync('/tmp/shots', { recursive: true });
-const br = await chromium.launch({ executablePath: '/home/user/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome' }), p = await (await br.newContext({ viewport: { width: 1280, height: 850 }, acceptDownloads: true })).newPage(); p.setDefaultTimeout(5000);
+const br = await chromium.launch({ executablePath: process.env.CHROME || undefined }), p = await (await br.newContext({ viewport: { width: 1280, height: 850 }, acceptDownloads: true })).newPage(); p.setDefaultTimeout(5000);
 const errs = [], ext = []; p.on('pageerror', e => errs.push(e.message + (e.stack||'').slice(0,500))); p.on('request', r => /^http/.test(r.url()) && ext.push(r.url()));
 const T = n => p.waitForTimeout(n || 100), go = async r => { await p.evaluate(r => location.hash = '#/' + r, r); await T(); }, body = () => p.locator('#app').innerText(), act = a => p.locator(`#app [data-act=${a}]`).first().click(), shot = n => p.screenshot({ path: S + n + '.png', fullPage: true });
 const dl = async a => { const [d] = await Promise.all([p.waitForEvent('download'), act(a)]); return fs.readFileSync(await d.path(), 'utf8'); };

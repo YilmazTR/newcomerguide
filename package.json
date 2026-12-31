@@ -1,23 +1,20 @@
 {
-  "name": "newcomer-toolkit",
+  "name": "newcomerguide",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node build.mjs && node test.mjs && node test-extra.mjs",
+    "build": "node build.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "author": "Yilmaz Ozturk",
+  "license": "UNLICENSED",
+  "description": "Offline job-readiness app for newcomers to Nova Scotia",
   "dependencies": {
-    "@fontsource-variable/bitter": "^6.0.2",
-    "@fontsource-variable/figtree": "^6.0.1",
-    "@fontsource/bitter": "^6.0.2",
     "playwright": "^1.66.1"
   },
   "devDependencies": {
     "@fontsource-variable/alegreya": "^6.0.2",
     "@fontsource/alegreya-sans": "^6.0.2",
     "axe-core": "^4.14.1"
-  }
+  },
+  "private": true
 }

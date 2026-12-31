@@ -9,4 +9,4 @@
 8. Pay and offers, calendar file, appointment page (status and barriers are off until chosen), conversations, search.
 9. Back up all users in one file and restore it. Backups made before December 2026 must still load.
 
-Run: `node build.mjs && node test.mjs && node test-extra.mjs`
+Run: `npm test`
