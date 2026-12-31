@@ -8,6 +8,8 @@ A job-readiness app for newcomers to Nova Scotia. It runs in a web browser from 
 2. Open the file in a browser.
 3. Add a user, then choose manual mode or AI-guided mode.
 
+[`Newcomer-guide.html`](Newcomer-guide.html) is a copy of the same app. The build does not update it, so use the file in `dist` for the latest version.
+
 Each user has their own settings and roadmap. Manual mode makes no network requests. AI-guided mode needs the user's own AI account and key, and sends requests to the provider they choose.
 
 To update, download a backup from Settings, then save the new file over the old one with the same filename.
