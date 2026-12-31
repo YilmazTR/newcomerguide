@@ -5,3 +5,8 @@
 4. Phone: Menu opens the full-screen navigation; choosing a page closes it.
 5. AI-guided user: connect, test, coach. Manual user: no network requests.
 6. Backup, restore, switch user, delete user.
+7. Program finder: filter, save, add a note and follow-up date, see it on Home when due.
+8. Pay and offers, calendar file, appointment page (status and barriers are off until chosen), conversations, search.
+9. Back up all users in one file and restore it. Backups made before December 2026 must still load.
+
+Run: `node build.mjs && node test.mjs && node test-extra.mjs`

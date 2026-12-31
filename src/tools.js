@@ -73,16 +73,18 @@ VIEWS.interview = s => {
   <details id="tip"><summary>Show a tip</summary><p>${esc(q.tip)}</p></details>
   <div class="row"><span class="clock" id="clock" role="timer">${mmss(IV.left)}</span>${act('timer', IV.on ? 'Stop' : 'Start the timer', IV.on ? '' : 'main')}${act('rec', REC ? 'Stop recording' : 'Record my answer')}</div><p class="small muted">Recordings stay in memory and disappear when you change question or close the app.</p>${IV.err ? `<p class="note warn">${esc(IV.err)}</p>` : ''}${IV.url ? `<audio controls src="${IV.url}"></audio>` : ''}
   <label class="f" for="ans"><span>Type your answer (optional)</span><textarea id="ans" data-ans>${esc(IV.answer)}</textarea></label>${aiBox('answer')}
-  <h3>Rate your answer, from 1 (needs work) to 5 (strong)</h3>${[['clear', 'Clarity', 'Could a stranger follow it?'], ['struct', 'Structure', 'Did it have a start, a middle and a result?'], ['tone', 'Tone', 'Did you sound calm and positive?']].map(([k, l, h]) => `<fieldset><legend class="lab">${l} <span class="small muted" style="font-weight:400">${h}</span></legend><div class="opts">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="rate-${k}" id="r-${k}-${n}" data-rate="${k}" value="${n}" ${IV.rate[k] === n ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>`).join('')}
+  <h2 class="h3">Rate your answer, from 1 (needs work) to 5 (strong)</h2>${[['clear', 'Clarity', 'Could a stranger follow it?'], ['struct', 'Structure', 'Did it have a start, a middle and a result?'], ['tone', 'Tone', 'Did you sound calm and positive?']].map(([k, l, h]) => `<fieldset><legend class="lab">${l} <span class="small muted" style="font-weight:400">${h}</span></legend><div class="opts">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="rate-${k}" id="r-${k}-${n}" data-rate="${k}" value="${n}" ${IV.rate[k] === n ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>`).join('')}
   <div class="row">${act('savePrac', 'Save my score', 'main')}</div></section>`}`;
 };
 ACT.nextQ = () => { nextQ(); render(); };
 ACT.timer = () => { if (IV.on) { stopTimer(); return render(); } IV.left = IV.sec; IV.on = true; render(); const end = Date.now() + IV.sec * 1000; tick1 = setInterval(() => { IV.left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); const c = $('#clock'); if (c) c.textContent = mmss(IV.left); if (!IV.left) { stopTimer(); render(); say('Time is up. Finish your sentence, then rate your answer.'); } }, 250); };
-ACT.speak = () => {
+ACT.speak = () => { const e = speakText([IV.q.q]); if (e) { IV.err = e; render(); } };
+/* Reads lines aloud with an offline voice only. Returns a message when that is not possible. */
+function speakText(lines, pitch = () => 1) {
   const vs = window.speechSynthesis?.getVoices() || [], v = vs.find(x => x.localService && /^en-CA/i.test(x.lang)) || vs.find(x => x.localService && /^en/i.test(x.lang));
-  if (!v) { IV.err = 'This device has no offline English voice, so reading aloud is off. Some browser voices send text to a server.'; return render(); }
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(IV.q.q); u.voice = v; u.lang = v.lang; u.rate = clbLow() ? .8 : .95; speechSynthesis.speak(u);
-};
+  if (!v) return 'This device has no offline English voice, so reading aloud is off. Some browser voices send text to a server.';
+  speechSynthesis.cancel(); lines.forEach((x, i) => { const u = new SpeechSynthesisUtterance(x); u.voice = v; u.lang = v.lang; u.rate = clbLow() ? .8 : .95; u.pitch = pitch(i); speechSynthesis.speak(u); }); return '';
+}
 ACT.rec = async () => {
   if (REC) { stopRec(); return; }
   const q = IV.q, here = lastRoute;
@@ -102,8 +104,8 @@ let WD = newWD();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const setSel = () => `<label class="f" style="max-width:340px"><span>Topic</span><select data-wset id="wset"><option value="">All topics</option>${Object.entries(VOCAB).map(([k, v]) => `<option value="${k}" ${WD.set === k ? 'selected' : ''}>${v.title}</option>`).join('')}</select></label>`;
 VIEWS.words = s => {
-  if (Object.hasOwn(VOCAB, s)) { if (WD.from !== s) WD = { ...newWD(), set: s, from: s }; s = 'cards'; } else { WD.from = ''; if (!['quiz', 'list'].includes(s)) s = 'cards'; }
-  const all = allWords(WD.set), t = `${head('Workplace words')}${tabs('words', [['cards', 'Flashcards'], ['quiz', 'Quiz'], ['list', 'All words']], s)}`, known = all.filter(w => (U.vocab[w.id]?.box || 0) >= 4).length;
+  if (Object.hasOwn(VOCAB, s)) { if (WD.from !== s) WD = { ...newWD(), set: s, from: s }; s = 'cards'; } else { WD.from = ''; if (s === 'talk') return talkView(); if (!['quiz', 'list'].includes(s)) s = 'cards'; }
+  const all = allWords(WD.set), t = wordTop(s), known = all.filter(w => (U.vocab[w.id]?.box || 0) >= 4).length;
   if (s === 'list') return `${t}${setSel()}<p>Add a translation or note in your own language.</p><ul class="list">${all.map(w => `<li class="grid2"><div><b>${esc(w.w[0])}</b><br>${esc(w.w[1])}<br><span class="small muted">${esc(w.w[2])}</span></div>${field('vnotes.' + w.id, `<span class="small">My note for "${esc(w.w[0])}"</span>`)}</li>`).join('')}</ul>`;
   if (s === 'quiz') {
     const Q = WD.quiz;
@@ -127,7 +129,7 @@ const ST = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interview
 const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 function appDlg(v = {}) { formDlg('Add an application', inp('company', 'Employer', { req: 1 }) + inp('role', 'Job title', { v: U.intake.target }) + inp('url', 'Link to the posting (optional)', { type: 'url' }) + inp('status', 'Status', { opts: ST }) + inp('follow', 'Follow-up date', { type: 'date', v: plus(7) }) + inp('note', 'Notes', { area: 1, v: v.note }), 'Add', d => { U.apps.unshift({ id: uid(), date: today(), ...d }); touch(); save(); go('applications'); say('Application added'); }); }
 ACT.addApp = () => appDlg();
-VIEWS.applications = () => `<div class="row between">${head('Applications', U.apps.length ? `${U.apps.filter(a => a.status !== 'saved').length} sent, ${U.apps.filter(a => a.status === 'interview').length} at interview.` : 'Keep every application in one place and set a follow-up date.')}<div class="row">${act('addApp', 'Add an application', 'main')}${U.apps.length ? act('csv', 'Download as spreadsheet') : ''}</div></div>
+VIEWS.applications = s => s === 'boards' ? boardsView() : s === 'pay' ? payView() : `${appTabs('')}<div class="row between">${head('Applications', U.apps.length ? `${U.apps.filter(a => a.status !== 'saved').length} sent, ${U.apps.filter(a => a.status === 'interview').length} at interview.` : 'Keep every application in one place and set a follow-up date.')}<div class="row">${act('addApp', 'Add an application', 'main')}${U.apps.length ? act('csv', 'Download as spreadsheet') : ''}</div></div>
   <ul class="list">${U.apps.map((a, i) => `<li class="stack"><div class="row between"><div><b>${esc(a.role || 'Job')}</b>, ${esc(a.company)}<br><span class="small muted">Added ${nice(a.date)}</span>${a.follow && a.follow <= today() && ['applied', 'interview'].includes(a.status) ? ' <span class="tag hot">Follow up now</span>' : ''}</div><div class="row">${safeUrl(a.url) ? `<a class="btn" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer">Posting</a>` : ''}${act('delApp', 'Delete', 'bad', { id: a.id })}</div></div><div class="grid2">${field(`apps.${i}.status`, 'Status', { opts: ST, redraw: 1 })}${field(`apps.${i}.follow`, 'Follow-up date', { type: 'date', redraw: 1 })}</div>${field(`apps.${i}.note`, 'Notes')}</li>`).join('')}</ul>`;
 ACT.delApp = el => ask('Delete this application?', 'This cannot be undone.', 'Delete', () => { U.apps = U.apps.filter(a => a.id !== el.dataset.id); save(); render(); }, 1);
 ACT.csv = () => { const q = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }; download('applications.csv', '\ufeff' + [['Employer', 'Job title', 'Status', 'Added', 'Follow-up', 'Link', 'Notes'], ...U.apps.map(a => [a.company, a.role, a.status, a.date, a.follow, a.url, a.note])].map(r => r.map(q).join(',')).join('\r\n'), 'text/csv'); };
@@ -153,6 +155,7 @@ ACT.delCon = el => ask('Delete this person?', 'This cannot be undone.', 'Delete'
 /* ---------- local help ---------- */
 let LF = false;
 VIEWS.local = s => {
+  if (s === 'find') return findView(); if (s === 'saved') return savedView(); if (s === 'licences') return licView();
   const need = Object.hasOwn(NEEDS, s) ? s : '', reg = U.intake.region, near = !reg || reg === 'hrm', inHfx = x => x.region === 'hrm' || (near && x.id === 'isans');
   const all = SERVICES.filter(x => !need || x.needs.includes(need)), hfx = all.filter(inHfx), area = all.filter(x => !inHfx(x) && x.region !== 'all' && (LF || !reg || x.region === reg)), prov = all.filter(x => !inHfx(x) && x.region === 'all'), shown = near ? [...hfx, ...prov, ...area] : [...area, ...prov, ...hfx], np = shown.reduce((s, x) => s + (PROGRAMS[x.id] || []).filter(Array.isArray).length, 0);
   const site = (u, l) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}</a>`, FLAG = { n: ['hot', 'Not for work or study permits'], y: ['ok', 'Some permits accepted'] };
@@ -163,7 +166,7 @@ VIEWS.local = s => {
   const ul = (l, lv = 3) => `<ul class="list">${l.map(x => card(x, lv)).join('')}</ul>`, sec = (t, l) => l.length ? `<section class="stack"><h2>${t}</h2>${ul(l)}</section>` : '';
   const H = hfx.length ? `<section class="stack" id="hfx"><h2 class="big">Halifax employment services</h2><p>Services in Halifax, Dartmouth, Bedford and Sackville.</p>${Object.entries(HFX_GROUPS).map(([k, t]) => { const l = hfx.filter(x => (x.group || '') === k); return l.length ? `<div class="tight"><h3 class="grp">${t}</h3>${ul(l, 4)}</div>` : ''; }).join('')}</section>` : '';
   const A = sec('Outside Halifax', area), P = sec('Across Nova Scotia', prov);
-  return `${head('Local help', `Programs and supports for newcomers, with the requirements for each one. Checked ${CHECKED}. Call or email before you go, because programs and rules change.`)}<div class="grid2"><label class="f"><span>I need help with</span><select data-go="local" id="need"><option value="">Everything</option>${Object.entries(NEEDS).map(([k, v]) => `<option value="${k}" ${k === need ? 'selected' : ''}>${v}</option>`).join('')}</select></label>${reg ? `<label class="check" style="align-self:end"><input type="checkbox" data-lf id="lf" ${LF ? 'checked' : ''}><span>Show services in every area</span></label>` : ''}</div>
+  return `${head('Local help', `Programs and supports for newcomers, with the requirements for each one. Checked ${CHECKED}. Call or email before you go, because programs and rules change.`)}${localTabs('')}<div class="grid2"><label class="f"><span>I need help with</span><select data-go="local" id="need"><option value="">Everything</option>${Object.entries(NEEDS).map(([k, v]) => `<option value="${k}" ${k === need ? 'selected' : ''}>${v}</option>`).join('')}</select></label>${reg ? `<label class="check" style="align-self:end"><input type="checkbox" data-lf id="lf" ${LF ? 'checked' : ''}><span>Show services in every area</span></label>` : ''}</div>
   ${shown.length ? `<section class="index"><h2>${np ? `${np} programs from ${shown.length} organizations` : `${shown.length} organizations`}</h2><ul>${shown.map(x => `<li><button type="button" data-act="jump" data-id="${x.id}">${esc(x.name)}</button></li>`).join('')}</ul><p>A program name opens its official page. The label “Not for work or study permits” means the page limits the program to groups such as citizens, permanent residents or refugees. No label means we could not confirm it from the page, so ask first.</p></section>` : ''}
   ${U.services.length ? `<section class="stack"><h2>Services I added</h2><ul class="list">${U.services.map(x => card(x, 3, 1)).join('')}</ul></section>` : ''}${(near ? H + P + A : A + P + H) || '<p>No service matches. Choose another need.</p>'}<div>${act('addSvc', 'Add a service I know')}</div>`;
 };
@@ -203,6 +206,10 @@ function onField(e) {
   else if (d.rate) IV.rate[d.rate] = +t.value;
   else if ('wset' in d) { if (done) { WD = { ...newWD(), set: t.value, from: WD.from }; later(); } }
   else if ('lf' in d && done) { LF = t.checked; later(); }
+  else if (d.pf) { PF[d.pf] = t.type === 'checkbox' ? t.checked : t.value; PF.n = 20; later(); }
+  else if ('lq' in d) { LQ = t.value; later(); }
+  else if ('sq' in d) { SQ = t.value; later(); }
+  else if (d.tk && done) { TK[d.tk] = t.type === 'checkbox' ? t.checked : t.value; later(); }
 }
 document.addEventListener('input', onField); document.addEventListener('change', onField);
 addEventListener('hashchange', render);

@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/alegreya": "^6.0.2",
-    "@fontsource/alegreya-sans": "^6.0.2"
+    "@fontsource/alegreya-sans": "^6.0.2",
+    "axe-core": "^4.14.1"
   }
 }

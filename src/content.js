@@ -304,14 +304,15 @@ const GUIDES = {
     <p>Say "I have done this work for six years", not "I only have foreign experience".</p>` },
   credentials: { title: 'Credential recognition', body: `
     <p>Some jobs are regulated, which means you need a licence or certificate to work in them or use the title. Many jobs are not regulated.</p>
-    <ol><li>Check whether your occupation is on the <a href="https://novascotia.ca/lae/fair-registration-practices/regulatory-bodies.asp" target="_blank" rel="noopener">Nova Scotia list of regulatory bodies</a>.</li>
+    <ol><li>Check whether your occupation is on the <a href="https://novascotia.ca/lae/fair-registration-practices/regulatory-bodies.asp" target="_blank" rel="noopener">Nova Scotia list of regulatory bodies</a>. You can also use the <a href="#/local/licences">licence list in this app</a>.</li>
     <li>Contact that regulator first. The province says <a href="https://novascotia.ca/lae/rpllabourmobility/iqr.asp" target="_blank" rel="noopener">every regulated occupation has its own assessment process</a>.</li>
     <li>Ask which credential assessment they accept before you pay for one. An assessment <a href="https://www.cicic.ca/938/occupational_profile.canada?id=26" target="_blank" rel="noopener">does not guarantee recognition</a>.</li>
     <li>Ask about bridging programs and related jobs you can do while you wait.</li></ol>
     <p>The federal <a href="https://www.canada.ca/en/employment-social-development/programs/foreign-credential-recognition.html" target="_blank" rel="noopener">Foreign Credential Recognition page</a> also helps you find the right regulator.</p>` },
   rights: { title: 'Your rights at work in Nova Scotia', legal: true, body: `
     <ul><li><strong>Minimum wage.</strong> At least <a href="https://novascotia.ca/lae/employmentrights/MinimumWage.asp" target="_blank" rel="noopener">$17 an hour since October 1, 2026</a>, under the general order.</li>
-    <li><strong>Overtime.</strong> The province announced changes that would <a href="https://news.novascotia.ca/en/2026/09/08/changes-labour-standards-code-will-strengthen-protections-workers" target="_blank" rel="noopener">lower the overtime threshold from 48 to 44 hours a week on April 1, 2027</a>. Some jobs have different rules, so confirm what applies to you.</li>
+    <li><strong>Overtime.</strong> Generally 1.5 times your pay after <a href="https://novascotia.ca/lae/employmentrights/docs/LabourStandardsCodeGuide.pdf" target="_blank" rel="noopener">48 hours in a week</a>. From April 1, 2027 it starts <a href="https://nslegislature.ca/legislative-business/bills-statutes/bills/assembly-65-session-1/bill-256" target="_blank" rel="noopener">after 44 hours, under a law passed in September 2026</a>. Some jobs have different rules, so confirm what applies to you.</li>
+    <li><strong>Tips.</strong> From April 1, 2027, the same law says that tips belong to the employee who receives them. Employers can still share tips among staff.</li>
     <li><strong>Vacation.</strong> Generally <a href="https://novascotia.ca/lae/employmentrights/docs/LabourStandardsCodeGuide.pdf" target="_blank" rel="noopener">two weeks after each 12 months of work</a>.</li>
     <li><strong>No fee for a job.</strong> It is <a href="https://novascotia.ca/lae/employmentrights/fw/ForeignWorker_Fact_Sheet.asp" target="_blank" rel="noopener">against the law to charge a worker a fee for finding work</a>.</li>
     <li><strong>Your papers are yours.</strong> Employers and recruiters <a href="https://novascotia.ca/lae/employmentrights/FW/ForeignWorkers_LabourStandardsCode.asp" target="_blank" rel="noopener">cannot keep a foreign worker's passport or work permit</a>.</li>
@@ -338,7 +339,8 @@ const GUIDES = {
   offer: { title: 'Offers, pay and your first 90 days', body: `
     <ul><li>Ask for the offer in writing: pay, hours, start date, duties, benefits, probation.</li><li>It is normal to ask for a day or two to think.</li>
     <li>You can negotiate politely: "Thank you. Based on my experience, is there room to move to $X?"</li><li>You give your SIN after you are hired, not when you apply.</li></ul>
-    <h3>After you start</h3><ul><li>Write down names and instructions.</li><li>Ask questions early. It is seen as interest, not weakness.</li><li>Ask for feedback after two weeks: "What is going well, and what should I change?"</li><li>Check your first pay stub.</li></ul>` },
+    <h3>After you start</h3><ul><li>Write down names and instructions.</li><li>Ask questions early. It is seen as interest, not weakness.</li><li>Ask for feedback after two weeks: "What is going well, and what should I change?"</li><li>Check your first pay stub.</li></ul>
+    <p><a href="#/applications/pay">Work out your pay and compare offers</a></p>` },
   scams: { title: 'Job scams and how to avoid them', body: `
     <p>Stop and ask someone you trust if an "employer":</p><ul><li>asks you to pay for a job, training kit or work permit;</li><li>offers a job without speaking to you;</li><li>wants your SIN, bank details or passport before an offer;</li>
     <li>sends you a cheque and asks you to send part of it back;</li><li>uses only a messaging app and a free email address.</li></ul>

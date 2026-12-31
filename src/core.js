@@ -36,7 +36,7 @@ const blank = () => ({ v: 1, id: uid(), name: '', kind: 'adult', color: COLORS[0
   settings: { theme: 'auto', size: 'normal' },
   ai: { provider: 'openai', base: '', model: '', key: '', remember: false, consent: false, adult: false, tested: false, lang: '' },
   intake: {}, plan: { length: 12, hours: 2, start: '', done: {}, extra: [], active: false }, last: today(), backup: '',
-  sheets: {}, resume: { src: 'form' }, resumes: [], match: { job: '', text: '', title: '' }, matches: [], apps: [], contacts: [], stories: [], practice: [], fixes: '', vocab: {}, vnotes: {}, checkins: {}, chat: [], pitch: {}, letter: {}, services: [] });
+  sheets: {}, resume: { src: 'form' }, resumes: [], match: { job: '', text: '', title: '' }, matches: [], apps: [], contacts: [], stories: [], practice: [], fixes: '', vocab: {}, vnotes: {}, checkins: {}, chat: [], pitch: {}, letter: {}, services: [], progs: [], offers: [], pay: {}, first: {}, talks: {}, visit: {} });
 let index = merge({ seen: false, users: [] }, store.get('index')), U = null;
 index.users = index.users.filter(u => plain(u) && typeof u.id === 'string');
 const keys = {}; /* API keys kept in memory only unless the user chooses to save them */
@@ -62,7 +62,7 @@ function cleanUser(u) {
   if (![4, 8, 12].includes(u.plan.length)) u.plan.length = 12;
   if (![1, 2, 3].includes(u.plan.hours)) u.plan.hours = 2;
   if (u.plan.active && !nice(u.plan.start)) u.plan.start = today();
-  for (const k of ['resumes', 'matches', 'apps', 'contacts', 'stories', 'practice', 'chat', 'services']) u[k] = u[k].filter(plain);
+  for (const k of ['resumes', 'matches', 'apps', 'contacts', 'stories', 'practice', 'chat', 'services', 'progs', 'offers']) u[k] = u[k].filter(plain);
   u.plan.extra = u.plan.extra.filter(plain);
   return u;
 }
