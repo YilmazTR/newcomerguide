@@ -1,0 +1,6 @@
+import { chromium } from 'playwright'; import assert from 'node:assert';
+const b = await chromium.launch({ executablePath: process.env.CHROME }), p = await b.newPage(); const seen = [];
+await p.route(/^https:/, r => { const q = r.request(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); seen.push([q.url(), q.headers(), q.postDataJSON()]); r.fulfill({ status: 200, headers: h, json: { content: [{ type: 'text', text: 'claude' }], candidates: [{ content: { parts: [{ text: 'gemini' }] } }], choices: [{ message: { content: 'openai' } }] } }); });
+await p.goto('file://' + process.cwd() + '/dist/Newcomer-Job-Readiness-Toolkit.html');
+for (const [k, w] of [['anthropic', 'claude'], ['gemini', 'gemini'], ['openai', 'openai'], ['openrouter', 'openai']]) { const t = await p.evaluate(async k => { U = blank(); U.ai.provider = k; U.ai.model = 'm'; keys[U.id] = 'K'; const t = await aiChat('sys', [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }]); U = null; return t; }, k); assert.equal(t, w); console.log(k, seen.at(-1)[0], JSON.stringify(seen.at(-1)[2]).slice(0, 150)); }
+await b.close();
