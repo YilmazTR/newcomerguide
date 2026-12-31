@@ -8,4 +8,7 @@ const art = ['ship', 'coast', 'hill'].map(a => `.a-${a}{background-image:url(dat
 const js = ['content', 'programs', 'more', 'core', 'ui', 'extra', 'tools'].map(f => r(`src/${f}.js`)).join('\n').replace(/<\/script/gi, '<\\/script');
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2323332d'/%3E%3Cpath d='M15 4v17H5zM17 8l8 13h-8z' fill='%23e9d9ae'/%3E%3Cpath d='M4 23h24l-4 5H8z' fill='%23d9694a'/%3E%3C/svg%3E";
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';font-src data:;img-src data:;media-src blob:;connect-src https: http://localhost:* http://127.0.0.1:*;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Newcomer Job-Readiness Toolkit</title><link rel="icon" href="${icon}"><style>${fonts}${art}${r('src/app.css')}</style></head><body><div id="app"></div><div id="live" role="status" class="vh"></div><noscript>This app needs JavaScript. Open the file in Chrome, Edge, Firefox or Safari.</noscript><script>${js}</script></body></html>`;
-fs.mkdirSync('dist', { recursive: true }); fs.writeFileSync('dist/Newcomer-Job-Readiness-Toolkit.html', html); console.log(Math.round(html.length / 1024) + ' KB');
+fs.mkdirSync('dist', { recursive: true });
+fs.writeFileSync('dist/Newcomer-Job-Readiness-Toolkit.html', html);
+fs.writeFileSync('dist/index.html', html);
+console.log(Math.round(html.length / 1024) + ' KB');

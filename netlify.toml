@@ -1,0 +1,17 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# The previous deploy published the whole repository, so these paths
+# were reachable. Keep them working after the site root becomes the app.
+[[redirects]]
+  from = "/newcomer-guide"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/dist/newcomer-job-readiness-toolkit"
+  to = "/"
+  status = 301

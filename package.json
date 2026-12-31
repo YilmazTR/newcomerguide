@@ -9,12 +9,12 @@
   "license": "MIT",
   "description": "Offline job-readiness app for newcomers to Nova Scotia",
   "dependencies": {
-    "playwright": "^1.66.1"
+    "@fontsource-variable/alegreya": "^6.0.2",
+    "@fontsource/alegreya-sans": "^6.0.2"
   },
   "devDependencies": {
-    "@fontsource-variable/alegreya": "^6.0.2",
-    "@fontsource/alegreya-sans": "^6.0.2",
-    "axe-core": "^4.14.1"
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
   },
   "private": true
 }
