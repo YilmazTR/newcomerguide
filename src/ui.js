@@ -85,8 +85,9 @@ const NAV = [['Plan', [['home', 'Home'], ['roadmap', 'Roadmap'], ['worksheets', 
 function shell(route, body) {
   return `<a class="skip" href="#main" data-act="skip">Skip to content</a><div class="shell"><aside class="side" id="side"><div class="closer">${act('menu', 'Close menu', 'text')}</div><a class="brand" href="#/home">Newcomer Job-Readiness Toolkit</a><nav aria-label="Main">${NAV.map(([t, l]) => `<h2>${t}</h2>${l.filter(x => x[0] !== 'coach' || U.mode === 'ai').map(([r, n]) => `<a class="n" href="#/${r}" ${r === route ? 'aria-current="page"' : ''}>${n}</a>`).join('')}`).join('')}</nav></aside>
   <div><header class="top"><div class="row">${act('menu', 'Menu', 'menu')}<span class="tag">${U.mode === 'ai' ? (aiReady() ? 'AI connected' : 'AI not connected') : 'Manual mode'}</span></div><div class="row"><span id="saved" class="small muted saved">${storageOK ? 'Saved here' : 'Not saving'}</span><button type="button" class="who" data-act="switch">${avatar(U, 's')}<span><b>${esc(U.name)}</b><br><span class="small muted">Switch user</span></span></button></div></header>
-  <main id="main" tabindex="-1" class="stack">${noStore()}${body}</main></div></div>`;
+  <main id="main" tabindex="-1" class="stack">${noStore()}${body}</main>${FOOT}</div></div>`;
 }
+const FOOT = '<footer class="foot"><p>© 2026 Yilmaz Ozturk</p><p>For more information about this guide, visit <a href="https://www.yozturk.com" target="_blank" rel="noopener">www.yozturk.com</a></p></footer>';
 const VIEWS = {}, ACT = {}, FORM = {};
 let lastRoute = '';
 const route = () => { try { return decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'); } catch { return ['']; } };
@@ -103,8 +104,8 @@ function render() {
   const open = moved ? [] : $$('details[id]').map(d => [d.id, d.open]);
   if (moved) leave();
   lastRoute = key;
-  if (!U) root().innerHTML = startView(r);
-  else if (!U.plan.active || r === 'setup') root().innerHTML = setupView(Math.min(3, Math.max(1, +s || 1)));
+  if (!U) root().innerHTML = startView(r) + FOOT;
+  else if (!U.plan.active || r === 'setup') root().innerHTML = setupView(Math.min(3, Math.max(1, +s || 1))) + FOOT;
   else { if (!Object.hasOwn(VIEWS, r)) r = 'home'; root().innerHTML = shell(r, VIEWS[r](s)); }
   if (!moved) { open.forEach(([i, o]) => { const d = document.getElementById(i); if (d) d.open = o; }); scrollTo(0, y); const e = sel && $(sel); if (e) { e.focus({ preventScroll: true }); try { if (pos != null) e.setSelectionRange(pos, pos); } catch { } } }
   else { scrollTo(0, 0); $('#main')?.focus({ preventScroll: true }); if (r === 'roadmap' && s) $('#w' + (+s))?.scrollIntoView(); }

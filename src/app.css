@@ -60,3 +60,10 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface)
 .route a{z-index:1}.route li::before{z-index:0}
 legend{padding:0}
 .modes input{margin-left:0}
+
+/* footer and local help groups */
+.foot{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;justify-content:space-between;align-items:center;max-width:860px;margin:0 auto;padding:1rem 1.1rem 1.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}.foot a{display:inline-block;padding:.35rem 0}
+.shell>div{display:flex;flex-direction:column;min-width:0}.shell main{flex:1;width:100%}.shell .foot{width:100%;max-width:none;margin:0;padding-inline:clamp(1.2rem,3vw,2.2rem)}
+h2.big{font-size:1.35rem}h3.grp{color:var(--muted);margin-top:1.4rem}h4{margin:0;font:650 1rem/1.4 var(--body)}
+@media print{.foot{display:none}.shell>div{display:block}}
+.stack>section.stack{margin-top:1.9rem}
