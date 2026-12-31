@@ -36,6 +36,12 @@ npm test
 
 The source is in `src`. The build puts everything into one file in `dist`. [FLOWS.md](FLOWS.md) lists what must keep working.
 
+## Licence
+
+The code and the text are under the [MIT Licence](LICENSE). You can use, change and share them, including in paid work, if you keep the copyright and licence notice.
+
+The fonts in the app, Alegreya and Alegreya Sans, are under the SIL Open Font License. Their licences are in the [licenses](licenses) folder.
+
 ## Credits
 
 © 2026 Yilmaz Ozturk. For more information about this guide, visit [www.yozturk.com](https://www.yozturk.com).

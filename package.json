@@ -6,7 +6,7 @@
     "build": "node build.mjs"
   },
   "author": "Yilmaz Ozturk",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "Offline job-readiness app for newcomers to Nova Scotia",
   "dependencies": {
     "playwright": "^1.66.1"
